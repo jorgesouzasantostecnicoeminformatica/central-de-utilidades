@@ -1,5 +1,5 @@
 
-// Função auxiliar para solicitar números ao usuário
+// Função auxiliar para solicitar números
 function solicitarNumero(mensagem) {
     const entrada = prompt(mensagem);
 
@@ -16,7 +16,8 @@ function solicitarNumero(mensagem) {
     return Number(texto);
 }
 
-// 1. Função que calcula o desconto
+// 1. CALCULADORA DE DESCONTOS
+
 function calcularDesconto(preco, percentual) {
     const valorEconomizado = preco * percentual / 100;
     const precoFinal = preco - valorEconomizado;
@@ -29,11 +30,9 @@ function calcularDesconto(preco, percentual) {
 
 function calculadoraDescontos() {
     const preco = solicitarNumero("Digite o preço original do produto:");
-
     if (preco === null) return;
 
     const desconto = solicitarNumero("Digite o percentual de desconto:");
-
     if (desconto === null) return;
 
     if (!Number.isFinite(preco) || !Number.isFinite(desconto) ||
@@ -53,18 +52,17 @@ function calculadoraDescontos() {
     );
 }
 
-// 2. Função que calcula o valor de cada parcela
+// 2. CALCULADORA DE PARCELAS
+
 function calcularValorParcela(valorTotal, quantidadeParcelas) {
     return valorTotal / quantidadeParcelas;
 }
 
 function calculadoraParcelas() {
     const valor = solicitarNumero("Digite o valor total da compra:");
-
     if (valor === null) return;
 
     const parcelas = solicitarNumero("Digite a quantidade de parcelas:");
-
     if (parcelas === null) return;
 
     if (!Number.isFinite(valor) || !Number.isFinite(parcelas) ||
@@ -83,7 +81,8 @@ function calculadoraParcelas() {
     );
 }
 
-// 3. Função que simula o investimento
+// 3. SIMULADOR DE INVESTIMENTOS
+
 function simularInvestimento(inicial, aporte, taxa, meses) {
     let saldo = inicial;
     let totalInvestido = inicial;
@@ -105,19 +104,15 @@ function simularInvestimento(inicial, aporte, taxa, meses) {
 
 function simuladorInvestimentos() {
     const inicial = solicitarNumero("Digite o valor inicial do investimento:");
-
     if (inicial === null) return;
 
     const aporte = solicitarNumero("Digite o valor do aporte mensal:");
-
     if (aporte === null) return;
 
     const taxa = solicitarNumero("Digite a taxa de rendimento mensal (%):");
-
     if (taxa === null) return;
 
     const meses = solicitarNumero("Digite o período do investimento em meses:");
-
     if (meses === null) return;
 
     if (!Number.isFinite(inicial) || !Number.isFinite(aporte) ||
@@ -139,63 +134,128 @@ function simuladorInvestimentos() {
     );
 }
 
-// 4. Função que calcula quanto cada pessoa deverá pagar
+// 4. DIVISOR DE DESPESAS COM ARRAY E OBJETOS
+
 function calcularValorPorPessoa(total, pessoas) {
     return total / pessoas;
 }
 
 function divisorDespesas() {
-    let total = 0;
-    let despesa;
-    let quantidadeDespesas = 0;
+    // Array que armazenará os objetos de despesas
+    const despesas = [];
 
-    do {
-        despesa = solicitarNumero(
-            "Digite o valor de uma despesa.\n" +
-            "Digite 0 para encerrar."
-        );
+    let resposta = "s";
 
-        if (despesa === null) {
+    // Cadastro das despesas
+    while (resposta === "s") {
+        const descricaoEntrada = prompt("Digite a descrição da despesa:");
+
+        if (descricaoEntrada === null) {
             alert("Operação cancelada.");
             return;
         }
 
-        if (!Number.isFinite(despesa) || despesa < 0) {
-            alert("Valor inválido! Digite uma despesa positiva ou zero.");
-            despesa = -1;
-        } else if (despesa > 0) {
-            total = total + despesa;
-            quantidadeDespesas++;
+        const descricao = descricaoEntrada.trim();
+
+        if (descricao === "") {
+            alert("A descrição não pode ficar vazia.");
+            continue;
         }
 
-    } while (despesa !== 0);
+        const valor = solicitarNumero("Digite o valor dessa despesa:");
 
-    if (total <= 0 || quantidadeDespesas === 0) {
-        alert("Nenhuma despesa foi informada.");
+        if (valor === null) {
+            alert("Operação cancelada.");
+            return;
+        }
+
+        if (!Number.isFinite(valor) || valor <= 0) {
+            alert("Informe um valor válido e maior que zero.");
+            continue;
+        }
+
+        // Cada despesa é armazenada como um objeto no array
+        despesas.push({
+            descricao: descricao,
+            valor: valor
+        });
+
+        // Pergunta se o usuário deseja cadastrar outra despesa
+        do {
+            const entradaResposta = prompt(
+                "Deseja cadastrar outra despesa?\n" +
+                "Digite S para sim ou N para não."
+            );
+
+            if (entradaResposta === null) {
+                alert("Operação cancelada.");
+                return;
+            }
+
+            resposta = entradaResposta.trim().toLowerCase();
+
+            if (resposta !== "s" && resposta !== "n") {
+                alert("Digite apenas S para sim ou N para não.");
+            }
+
+        } while (resposta !== "s" && resposta !== "n");
+    }
+
+    if (despesas.length === 0) {
+        alert("Nenhuma despesa foi cadastrada.");
         return;
     }
 
-    const pessoas = solicitarNumero("Quantas pessoas vão dividir as despesas?");
+    // Percorre o array para somar os valores
+    let total = 0;
 
-    if (pessoas === null) return;
-
-    if (!Number.isFinite(pessoas) ||
-        !Number.isInteger(pessoas) || pessoas <= 0) {
-        alert("Informe uma quantidade válida de pessoas.");
-        return;
+    for (const despesa of despesas) {
+        total = total + despesa.valor;
     }
+
+    // Solicita a quantidade de pessoas
+    let pessoas;
+
+    do {
+        pessoas = solicitarNumero("Quantas pessoas vão dividir as despesas?");
+
+        if (pessoas === null) {
+            alert("Operação cancelada.");
+            return;
+        }
+
+        if (!Number.isFinite(pessoas) ||
+            !Number.isInteger(pessoas) || pessoas <= 0) {
+            alert("Informe uma quantidade inteira de pessoas maior que zero.");
+        }
+
+    } while (!Number.isFinite(pessoas) ||
+             !Number.isInteger(pessoas) || pessoas <= 0);
 
     const valorPessoa = calcularValorPorPessoa(total, pessoas);
 
+    // Monta a lista detalhada das despesas
+    let detalhamento = "";
+
+    for (const despesa of despesas) {
+        detalhamento +=
+            "- " + despesa.descricao +
+            ": R$ " + despesa.valor.toFixed(2) + "\n";
+    }
+
+    // Apresenta todos os resultados
     alert(
         "DIVISOR DE DESPESAS\n\n" +
-        "Total das despesas: R$ " + total.toFixed(2) +
+        "DESPESAS CADASTRADAS:\n" +
+        detalhamento +
+        "\nTotal das despesas: R$ " + total.toFixed(2) +
         "\nQuantidade de pessoas: " + pessoas +
         "\nValor por pessoa: R$ " + valorPessoa.toFixed(2)
     );
 }
 
-// Menu principal da Central de Utilidades
+// MENU PRINCIPAL
+
 function iniciarCentral() {
     let opcao;
 
