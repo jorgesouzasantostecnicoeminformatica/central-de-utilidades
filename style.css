@@ -1,4 +1,5 @@
 
+/* CONFIGURAÇÃO GERAL */
 * {
     box-sizing: border-box;
 }
@@ -10,11 +11,12 @@ body {
     color: #333;
 }
 
+/* CABEÇALHO */
 header {
     background: linear-gradient(135deg, #172554, #2563eb);
     color: white;
     text-align: center;
-    padding: 40px 20px;
+    padding: 35px 20px;
 }
 
 header h1 {
@@ -26,43 +28,162 @@ header p {
     font-size: 17px;
 }
 
+/* ÁREA PRINCIPAL */
 main {
-    max-width: 1000px;
+    max-width: 1100px;
     margin: 30px auto;
-    padding: 25px;
+    padding: 20px;
 }
 
-main h2 {
-    color: #172554;
-    text-align: center;
-}
-
-main > p {
+.apresentacao {
     text-align: center;
     margin-bottom: 30px;
 }
 
-section {
+.apresentacao h2 {
+    color: #172554;
+}
+
+/* ORGANIZAÇÃO DOS CARTÕES */
+.ferramentas {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+/* CARTÕES DAS FERRAMENTAS */
+.cartao {
     background-color: white;
-    padding: 22px;
-    margin-bottom: 20px;
+    padding: 25px;
     border-radius: 12px;
     border: 1px solid #dbeafe;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
 }
 
-section h3 {
+.cartao h2 {
     color: #2563eb;
+    font-size: 22px;
 }
 
+.cartao h3 {
+    color: #172554;
+    margin-top: 25px;
+}
+
+/* FORMULÁRIOS */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+label {
+    font-weight: bold;
+    color: #333;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+input:focus {
+    outline: 2px solid #2563eb;
+    border-color: #2563eb;
+}
+
+/* BOTÕES */
+button {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+button:hover {
+    background-color: #172554;
+}
+
+/* ÁREA DOS RESULTADOS */
+.resultado {
+    background-color: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 15px;
+    margin-top: 18px;
+    border-radius: 7px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* MENSAGENS DE ERRO E SUCESSO */
+.resultado.erro {
+    background-color: #fee2e2;
+    border-left-color: #dc2626;
+    color: #991b1b;
+}
+
+.resultado.sucesso {
+    background-color: #dcfce7;
+    border-left-color: #16a34a;
+    color: #166534;
+}
+
+/* LISTA DE DESPESAS */
+#lista-despesas {
+    padding: 0;
+    list-style: none;
+}
+
+#lista-despesas li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background-color: #f8fafc;
+    border: 1px solid #dbeafe;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+}
+
+#lista-despesas .botao-remover {
+    background-color: #dc2626;
+    padding: 8px 12px;
+    margin: 0;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+#lista-despesas .botao-remover:hover {
+    background-color: #991b1b;
+}
+
+/* RODAPÉ */
 footer {
     background-color: #172554;
     color: white;
     text-align: center;
     padding: 20px;
+    margin-top: 40px;
 }
 
-@media (max-width: 600px) {
+/* ADAPTAÇÃO PARA CELULARES E TELAS MENORES */
+@media (max-width: 700px) {
+
+    .ferramentas {
+        grid-template-columns: 1fr;
+    }
+
     main {
         padding: 15px;
     }
@@ -70,19 +191,13 @@ footer {
     header h1 {
         font-size: 26px;
     }
-}
-button {
-    background-color: #2563eb;
-    color: white;
-    border: none;
-    padding: 14px 25px;
-    border-radius: 8px;
-    font-size: 16px;
-    cursor: pointer;
-    display: block;
-    margin: 25px auto;
+
+    .cartao {
+        padding: 18px;
+    }
+
+    #lista-despesas li {
+        align-items: flex-start;
+    }
 }
 
-button:hover {
-    background-color: #172554;
-}
