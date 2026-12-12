@@ -1,95 +1,149 @@
 
-// Função auxiliar para solicitar números
-function solicitarNumero(mensagem) {
-    const entrada = prompt(mensagem);
+// FORMATAÇÃO DE VALORES EM REAIS
+const formatarMoeda = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+});
 
-    if (entrada === null) {
-        return null;
+// FUNÇÃO PARA MOSTRAR RESULTADOS NA PÁGINA
+function mostrarResultado(elemento, linhas, tipo = "") {
+    elemento.className = "resultado";
+
+    if (tipo) {
+        elemento.classList.add(tipo);
     }
 
-    const texto = entrada.trim().replace(",", ".");
+    elemento.replaceChildren();
 
-    if (texto === "") {
+    linhas.forEach((linha, indice) => {
+        if (indice > 0) {
+            elemento.appendChild(document.createElement("br"));
+        }
+
+        elemento.appendChild(document.createTextNode(linha));
+    });
+}
+
+// FUNÇÃO PARA LER OS VALORES DOS CAMPOS
+function obterNumero(id) {
+    const campo = document.getElementById(id);
+    const valor = campo.value.trim();
+
+    if (valor === "") {
         return NaN;
     }
 
-    return Number(texto);
+    return Number(valor);
 }
 
+// ========================================
 // 1. CALCULADORA DE DESCONTOS
+// ========================================
 
 function calcularDesconto(preco, percentual) {
-    const valorEconomizado = preco * percentual / 100;
-    const precoFinal = preco - valorEconomizado;
+    const economia = preco * percentual / 100;
+    const precoFinal = preco - economia;
 
     return {
-        valorEconomizado,
+        economia,
         precoFinal
     };
 }
 
-function calculadoraDescontos() {
-    const preco = solicitarNumero("Digite o preço original do produto:");
-    if (preco === null) return;
+document.getElementById("form-descontos")
+    .addEventListener("submit", function(event) {
 
-    const desconto = solicitarNumero("Digite o percentual de desconto:");
-    if (desconto === null) return;
+        event.preventDefault();
 
-    if (!Number.isFinite(preco) || !Number.isFinite(desconto) ||
-        preco <= 0 || desconto < 0 || desconto > 100) {
-        alert("Informe valores válidos. O desconto deve estar entre 0 e 100%.");
-        return;
-    }
+        const preco = obterNumero("preco");
+        const desconto = obterNumero("percentual-desconto");
 
-    const resultado = calcularDesconto(preco, desconto);
+        const resultado = document.getElementById("resultado-descontos");
 
-    alert(
-        "CALCULADORA DE DESCONTOS\n\n" +
-        "Preço original: R$ " + preco.toFixed(2) +
-        "\nDesconto: " + desconto + "%" +
-        "\nValor economizado: R$ " + resultado.valorEconomizado.toFixed(2) +
-        "\nPreço final: R$ " + resultado.precoFinal.toFixed(2)
-    );
-}
+        if (!Number.isFinite(preco) ||
+            !Number.isFinite(desconto) ||
+            preco <= 0 || desconto < 0 || desconto > 100) {
 
+            mostrarResultado(resultado, [
+                "Informe valores válidos.",
+                "O desconto deve estar entre 0 e 100%."
+            ], "erro");
+
+            return;
+        }
+
+        const calculo = calcularDesconto(preco, desconto);
+
+        mostrarResultado(resultado, [
+            "RESULTADO DO DESCONTO",
+            "Preço original: " + formatarMoeda.format(preco),
+            "Desconto: " + desconto + "%",
+            "Valor economizado: " + formatarMoeda.format(calculo.economia),
+            "Preço final: " + formatarMoeda.format(calculo.precoFinal)
+        ], "sucesso");
+    });
+
+
+// ========================================
 // 2. CALCULADORA DE PARCELAS
+// ========================================
 
-function calcularValorParcela(valorTotal, quantidadeParcelas) {
-    return valorTotal / quantidadeParcelas;
+function calcularParcela(valorTotal, quantidade) {
+    return valorTotal / quantidade;
 }
 
-function calculadoraParcelas() {
-    const valor = solicitarNumero("Digite o valor total da compra:");
-    if (valor === null) return;
+document.getElementById("form-parcelas")
+    .addEventListener("submit", function(event) {
 
-    const parcelas = solicitarNumero("Digite a quantidade de parcelas:");
-    if (parcelas === null) return;
+        event.preventDefault();
 
-    if (!Number.isFinite(valor) || !Number.isFinite(parcelas) ||
-        valor <= 0 || !Number.isInteger(parcelas) || parcelas <= 0) {
-        alert("Informe valores válidos para a compra e as parcelas.");
-        return;
-    }
+        const valor = obterNumero("valor-compra");
+        const parcelas = obterNumero("quantidade-parcelas");
 
-    const valorParcela = calcularValorParcela(valor, parcelas);
+        const resultado = document.getElementById("resultado-parcelas");
 
-    alert(
-        "CALCULADORA DE PARCELAS\n\n" +
-        "Valor total: R$ " + valor.toFixed(2) +
-        "\nQuantidade de parcelas: " + parcelas +
-        "\nValor de cada parcela: R$ " + valorParcela.toFixed(2)
-    );
-}
+        if (!Number.isFinite(valor) ||
+            !Number.isFinite(parcelas) ||
+            valor <= 0 ||
+            !Number.isInteger(parcelas) ||
+            parcelas <= 0) {
 
+            mostrarResultado(resultado, [
+                "Informe um valor de compra válido.",
+                "A quantidade de parcelas deve ser um número inteiro maior que zero."
+            ], "erro");
+
+            return;
+        }
+
+        const valorParcela = calcularParcela(valor, parcelas);
+
+        mostrarResultado(resultado, [
+            "RESULTADO DO PARCELAMENTO",
+            "Valor total: " + formatarMoeda.format(valor),
+            "Quantidade de parcelas: " + parcelas,
+            "Valor de cada parcela: " + formatarMoeda.format(valorParcela)
+        ], "sucesso");
+    });
+
+
+// ========================================
 // 3. SIMULADOR DE INVESTIMENTOS
+// ========================================
 
 function simularInvestimento(inicial, aporte, taxa, meses) {
+
     let saldo = inicial;
     let totalInvestido = inicial;
 
     for (let i = 1; i <= meses; i++) {
+
+        // Primeiro aplica o rendimento
         saldo = saldo + (saldo * taxa / 100);
+
+        // Depois realiza o aporte mensal
         saldo = saldo + aporte;
+
         totalInvestido = totalInvestido + aporte;
     }
 
@@ -102,204 +156,232 @@ function simularInvestimento(inicial, aporte, taxa, meses) {
     };
 }
 
-function simuladorInvestimentos() {
-    const inicial = solicitarNumero("Digite o valor inicial do investimento:");
-    if (inicial === null) return;
+document.getElementById("form-investimentos")
+    .addEventListener("submit", function(event) {
 
-    const aporte = solicitarNumero("Digite o valor do aporte mensal:");
-    if (aporte === null) return;
+        event.preventDefault();
 
-    const taxa = solicitarNumero("Digite a taxa de rendimento mensal (%):");
-    if (taxa === null) return;
+        const inicial = obterNumero("valor-inicial");
+        const aporte = obterNumero("aporte-mensal");
+        const taxa = obterNumero("taxa-mensal");
+        const meses = obterNumero("periodo-meses");
 
-    const meses = solicitarNumero("Digite o período do investimento em meses:");
-    if (meses === null) return;
+        const resultado = document.getElementById("resultado-investimentos");
 
-    if (!Number.isFinite(inicial) || !Number.isFinite(aporte) ||
-        !Number.isFinite(taxa) || !Number.isFinite(meses) ||
-        inicial < 0 || aporte < 0 || taxa < 0 ||
-        !Number.isInteger(meses) || meses <= 0 ||
-        (inicial === 0 && aporte === 0)) {
-        alert("Informe valores válidos para realizar a simulação.");
-        return;
-    }
+        if (!Number.isFinite(inicial) ||
+            !Number.isFinite(aporte) ||
+            !Number.isFinite(taxa) ||
+            !Number.isFinite(meses) ||
+            inicial < 0 ||
+            aporte < 0 ||
+            taxa < 0 ||
+            !Number.isInteger(meses) ||
+            meses <= 0 ||
+            (inicial === 0 && aporte === 0)) {
 
-    const resultado = simularInvestimento(inicial, aporte, taxa, meses);
+            mostrarResultado(resultado, [
+                "Informe valores válidos para realizar a simulação."
+            ], "erro");
 
-    alert(
-        "SIMULADOR DE INVESTIMENTOS\n\n" +
-        "Saldo final: R$ " + resultado.saldo.toFixed(2) +
-        "\nTotal investido: R$ " + resultado.totalInvestido.toFixed(2) +
-        "\nRendimento obtido: R$ " + resultado.rendimento.toFixed(2)
-    );
-}
-
-// 4. DIVISOR DE DESPESAS COM ARRAY E OBJETOS
-
-function calcularValorPorPessoa(total, pessoas) {
-    return total / pessoas;
-}
-
-function divisorDespesas() {
-    // Array que armazenará os objetos de despesas
-    const despesas = [];
-
-    let resposta = "s";
-
-    // Cadastro das despesas
-    while (resposta === "s") {
-        const descricaoEntrada = prompt("Digite a descrição da despesa:");
-
-        if (descricaoEntrada === null) {
-            alert("Operação cancelada.");
             return;
         }
 
-        const descricao = descricaoEntrada.trim();
+        const calculo = simularInvestimento(
+            inicial,
+            aporte,
+            taxa,
+            meses
+        );
 
-        if (descricao === "") {
-            alert("A descrição não pode ficar vazia.");
-            continue;
-        }
+        mostrarResultado(resultado, [
+            "RESULTADO DO INVESTIMENTO",
+            "Saldo final: " + formatarMoeda.format(calculo.saldo),
+            "Total investido: " + formatarMoeda.format(calculo.totalInvestido),
+            "Rendimento obtido: " + formatarMoeda.format(calculo.rendimento)
+        ], "sucesso");
+    });
 
-        const valor = solicitarNumero("Digite o valor dessa despesa:");
 
-        if (valor === null) {
-            alert("Operação cancelada.");
-            return;
-        }
+// ========================================
+// 4. DIVISOR DE DESPESAS
+// ========================================
 
-        if (!Number.isFinite(valor) || valor <= 0) {
-            alert("Informe um valor válido e maior que zero.");
-            continue;
-        }
+// Array para guardar as despesas cadastradas
+const despesas = [];
 
-        // Cada despesa é armazenada como um objeto no array
-        despesas.push({
-            descricao: descricao,
-            valor: valor
-        });
+// Elementos da página
+const formularioDespesa = document.getElementById("form-despesa");
+const listaDespesas = document.getElementById("lista-despesas");
+const resultadoTotal = document.getElementById("resultado-total");
+const resultadoDivisao = document.getElementById("resultado-divisao");
+const campoPessoas = document.getElementById("quantidade-pessoas");
 
-        // Pergunta se o usuário deseja cadastrar outra despesa
-        do {
-            const entradaResposta = prompt(
-                "Deseja cadastrar outra despesa?\n" +
-                "Digite S para sim ou N para não."
-            );
+// Calcula o total percorrendo o array
+function calcularTotalDespesas() {
 
-            if (entradaResposta === null) {
-                alert("Operação cancelada.");
-                return;
-            }
-
-            resposta = entradaResposta.trim().toLowerCase();
-
-            if (resposta !== "s" && resposta !== "n") {
-                alert("Digite apenas S para sim ou N para não.");
-            }
-
-        } while (resposta !== "s" && resposta !== "n");
-    }
-
-    if (despesas.length === 0) {
-        alert("Nenhuma despesa foi cadastrada.");
-        return;
-    }
-
-    // Percorre o array para somar os valores
     let total = 0;
 
     for (const despesa of despesas) {
         total = total + despesa.valor;
     }
 
-    // Solicita a quantidade de pessoas
-    let pessoas;
+    return total;
+}
 
-    do {
-        pessoas = solicitarNumero("Quantas pessoas vão dividir as despesas?");
+// Atualiza o total e a lista de despesas
+function atualizarListaDespesas() {
 
-        if (pessoas === null) {
-            alert("Operação cancelada.");
-            return;
-        }
+    listaDespesas.replaceChildren();
 
-        if (!Number.isFinite(pessoas) ||
-            !Number.isInteger(pessoas) || pessoas <= 0) {
-            alert("Informe uma quantidade inteira de pessoas maior que zero.");
-        }
+    if (despesas.length === 0) {
 
-    } while (!Number.isFinite(pessoas) ||
-             !Number.isInteger(pessoas) || pessoas <= 0);
+        const itemVazio = document.createElement("li");
+        itemVazio.textContent = "Nenhuma despesa cadastrada.";
 
-    const valorPessoa = calcularValorPorPessoa(total, pessoas);
+        listaDespesas.appendChild(itemVazio);
 
-    // Monta a lista detalhada das despesas
-    let detalhamento = "";
+    } else {
 
-    for (const despesa of despesas) {
-        detalhamento +=
-            "- " + despesa.descricao +
-            ": R$ " + despesa.valor.toFixed(2) + "\n";
+        despesas.forEach(function(despesa, indice) {
+
+            const item = document.createElement("li");
+
+            const texto = document.createElement("span");
+
+            texto.textContent =
+                despesa.descricao + ": " +
+                formatarMoeda.format(despesa.valor);
+
+            const botaoRemover = document.createElement("button");
+
+            botaoRemover.type = "button";
+            botaoRemover.textContent = "Remover";
+            botaoRemover.classList.add("botao-remover");
+
+            // Evento para remover uma despesa
+            botaoRemover.addEventListener("click", function() {
+
+                despesas.splice(indice, 1);
+
+                atualizarListaDespesas();
+                atualizarDivisao();
+
+            });
+
+            item.appendChild(texto);
+            item.appendChild(botaoRemover);
+
+            listaDespesas.appendChild(item);
+        });
     }
 
-    // Apresenta todos os resultados
-    alert(
-        "DIVISOR DE DESPESAS\n\n" +
-        "DESPESAS CADASTRADAS:\n" +
-        detalhamento +
-        "\nTotal das despesas: R$ " + total.toFixed(2) +
-        "\nQuantidade de pessoas: " + pessoas +
-        "\nValor por pessoa: R$ " + valorPessoa.toFixed(2)
-    );
+    const total = calcularTotalDespesas();
+
+    mostrarResultado(resultadoTotal, [
+        "Total das despesas: " + formatarMoeda.format(total)
+    ], "sucesso");
 }
 
-// MENU PRINCIPAL
-
-function iniciarCentral() {
-    let opcao;
-
-    do {
-        opcao = prompt(
-            "CENTRAL DE UTILIDADES\n\n" +
-            "1 - Calculadora de Descontos\n" +
-            "2 - Calculadora de Parcelas\n" +
-            "3 - Simulador de Investimentos\n" +
-            "4 - Divisor de Despesas\n" +
-            "0 - Sair\n\n" +
-            "Escolha uma opção:"
-        );
-
-        if (opcao === null) {
-            break;
-        }
-
-        opcao = opcao.trim();
-
-        switch (opcao) {
-            case "1":
-                calculadoraDescontos();
-                break;
-
-            case "2":
-                calculadoraParcelas();
-                break;
-
-            case "3":
-                simuladorInvestimentos();
-                break;
-
-            case "4":
-                divisorDespesas();
-                break;
-
-            case "0":
-                alert("Obrigado por utilizar a Central de Utilidades!");
-                break;
-
-            default:
-                alert("Opção inválida! Escolha uma opção de 0 a 4.");
-        }
-
-    } while (opcao !== "0");
+// Calcula quanto cada pessoa deverá pagar
+function calcularValorPorPessoa(total, pessoas) {
+    return total / pessoas;
 }
+
+// Atualiza o resultado da divisão
+function atualizarDivisao() {
+
+    if (despesas.length === 0) {
+
+        mostrarResultado(resultadoDivisao, [
+            "Cadastre pelo menos uma despesa para realizar a divisão."
+        ]);
+
+        return;
+    }
+
+    if (campoPessoas.value.trim() === "") {
+
+        mostrarResultado(resultadoDivisao, [
+            "Informe a quantidade de pessoas para calcular a divisão."
+        ]);
+
+        return;
+    }
+
+    const pessoas = obterNumero("quantidade-pessoas");
+
+    if (!Number.isFinite(pessoas) ||
+        !Number.isInteger(pessoas) ||
+        pessoas <= 0) {
+
+        mostrarResultado(resultadoDivisao, [
+            "Informe uma quantidade inteira de pessoas maior que zero."
+        ], "erro");
+
+        return;
+    }
+
+    const total = calcularTotalDespesas();
+    const valorPessoa = calcularValorPorPessoa(total, pessoas);
+
+    mostrarResultado(resultadoDivisao, [
+        "RESULTADO DA DIVISÃO",
+        "Total das despesas: " + formatarMoeda.format(total),
+        "Quantidade de pessoas: " + pessoas,
+        "Valor por pessoa: " + formatarMoeda.format(valorPessoa)
+    ], "sucesso");
+}
+
+// Evento para adicionar uma despesa
+formularioDespesa.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const descricao = document.getElementById("descricao-despesa")
+        .value.trim();
+
+    const valor = obterNumero("valor-despesa");
+
+    if (descricao === "" ||
+        !Number.isFinite(valor) ||
+        valor <= 0) {
+
+        mostrarResultado(resultadoDivisao, [
+            "Informe uma descrição e um valor válido para a despesa."
+        ], "erro");
+
+        return;
+    }
+
+    // Criação de objeto e armazenamento no array
+    const novaDespesa = {
+        descricao: descricao,
+        valor: valor
+    };
+
+    despesas.push(novaDespesa);
+
+    formularioDespesa.reset();
+
+    atualizarListaDespesas();
+    atualizarDivisao();
+});
+
+// Evento para calcular a divisão
+document.getElementById("form-divisao")
+    .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        atualizarDivisao();
+    });
+
+// Atualiza a divisão quando a quantidade de pessoas mudar
+campoPessoas.addEventListener("input", function() {
+    atualizarDivisao();
+});
+
+// Inicializa a lista ao abrir a página
+atualizarListaDespesas();
+atualizarDivisao();
+
