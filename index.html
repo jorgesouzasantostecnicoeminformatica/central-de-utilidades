@@ -1,12 +1,17 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Central de Utilidades</title>
+
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
+
 <body>
 
     <header>
@@ -15,38 +20,165 @@
     </header>
 
     <main>
-        <h2>Bem-vindo à Central de Utilidades!</h2>
-<button onclick="iniciarCentral()">Acessar ferramentas</button>
-        <p>
-            Este projeto reúne ferramentas para facilitar
-            cálculos e situações comuns do cotidiano.
-        </p>
 
-        <section>
-            <h3>Calculadora de Descontos</h3>
-            <p>Calcule descontos e descubra o preço final de um produto.</p>
+        <section class="apresentacao">
+            <h2>Bem-vindo à Central de Utilidades!</h2>
+            <p>
+                Escolha uma ferramenta e realize seus cálculos
+                diretamente nesta página.
+            </p>
         </section>
 
-        <section>
-            <h3>Calculadora de Parcelas</h3>
-            <p>Calcule o valor das parcelas de uma compra.</p>
-        </section>
+        <div class="ferramentas">
 
-        <section>
-            <h3>Simulador de Investimentos</h3>
-            <p>Simule o crescimento de um investimento.</p>
-        </section>
+            <!-- CALCULADORA DE DESCONTOS -->
 
-        <section>
-            <h3>Divisor de Despesas</h3>
-            <p>Divida despesas entre várias pessoas.</p>
-        </section>
+            <section class="cartao">
+                <h2>Calculadora de Descontos</h2>
+
+                <p>Descubra quanto você economiza em uma compra.</p>
+
+                <form id="form-descontos">
+
+                    <label for="preco">Preço original (R$):</label>
+                    <input type="number" id="preco"
+                        min="0.01" step="0.01" required>
+
+                    <label for="percentual-desconto">
+                        Percentual de desconto (%):
+                    </label>
+                    <input type="number" id="percentual-desconto"
+                        min="0" max="100" step="0.01" required>
+
+                    <button type="submit">Calcular desconto</button>
+
+                </form>
+
+                <div id="resultado-descontos" class="resultado" aria-live="polite">
+                    O resultado aparecerá aqui.
+                </div>
+            </section>
+
+            <!-- CALCULADORA DE PARCELAS -->
+
+            <section class="cartao">
+                <h2>Calculadora de Parcelas</h2>
+
+                <p>Calcule o valor das parcelas de uma compra sem juros.</p>
+
+                <form id="form-parcelas">
+
+                    <label for="valor-compra">Valor total da compra (R$):</label>
+                    <input type="number" id="valor-compra"
+                        min="0.01" step="0.01" required>
+
+                    <label for="quantidade-parcelas">
+                        Quantidade de parcelas:
+                    </label>
+                    <input type="number" id="quantidade-parcelas"
+                        min="1" step="1" required>
+
+                    <button type="submit">Calcular parcelas</button>
+
+                </form>
+
+                <div id="resultado-parcelas" class="resultado" aria-live="polite">
+                    O resultado aparecerá aqui.
+                </div>
+            </section>
+
+            <!-- SIMULADOR DE INVESTIMENTOS -->
+
+            <section class="cartao">
+                <h2>Simulador de Investimentos</h2>
+
+                <p>Simule o crescimento do seu investimento.</p>
+
+                <form id="form-investimentos">
+
+                    <label for="valor-inicial">Valor inicial (R$):</label>
+                    <input type="number" id="valor-inicial"
+                        min="0" step="0.01" required>
+
+                    <label for="aporte-mensal">Aporte mensal (R$):</label>
+                    <input type="number" id="aporte-mensal"
+                        min="0" step="0.01" required>
+
+                    <label for="taxa-mensal">
+                        Taxa de rendimento mensal (%):
+                    </label>
+                    <input type="number" id="taxa-mensal"
+                        min="0" step="0.01" required>
+
+                    <label for="periodo-meses">Período em meses:</label>
+                    <input type="number" id="periodo-meses"
+                        min="1" step="1" required>
+
+                    <button type="submit">Simular investimento</button>
+
+                </form>
+
+                <div id="resultado-investimentos" class="resultado" aria-live="polite">
+                    O resultado aparecerá aqui.
+                </div>
+            </section>
+
+            <!-- DIVISOR DE DESPESAS -->
+
+            <section class="cartao">
+                <h2>Divisor de Despesas</h2>
+
+                <p>Adicione despesas e divida o valor entre as pessoas.</p>
+
+                <form id="form-despesa">
+
+                    <label for="descricao-despesa">
+                        Descrição da despesa:
+                    </label>
+                    <input type="text" id="descricao-despesa"
+                        placeholder="Ex.: Alimentação" required>
+
+                    <label for="valor-despesa">Valor da despesa (R$):</label>
+                    <input type="number" id="valor-despesa"
+                        min="0.01" step="0.01" required>
+
+                    <button type="submit">Adicionar despesa</button>
+
+                </form>
+
+                <h3>Despesas cadastradas:</h3>
+
+                <ul id="lista-despesas"></ul>
+
+                <div id="resultado-total" class="resultado" aria-live="polite">
+                    Total das despesas: R$ 0,00
+                </div>
+
+                <form id="form-divisao">
+
+                    <label for="quantidade-pessoas">
+                        Quantidade de pessoas:
+                    </label>
+                    <input type="number" id="quantidade-pessoas"
+                        min="1" step="1" required>
+
+                    <button type="submit">Calcular divisão</button>
+
+                </form>
+
+                <div id="resultado-divisao" class="resultado" aria-live="polite">
+                    O valor por pessoa aparecerá aqui.
+                </div>
+
+            </section>
+
+        </div>
+
     </main>
 
     <footer>
         <p>Projeto Integrador - Programação Web I</p>
     </footer>
 
-    <script src="script.js"></script>
 </body>
 </html>
