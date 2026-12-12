@@ -1,3 +1,9 @@
+## Página atualizada – Etapa 3
+
+Confira a Central de Utilidades com as quatro ferramentas integradas à página, utilizando DOM, eventos e formulários.
+
+![Central de Utilidades - Etapa 3](pagfinal.png)
+
 # central-de-utilidades
 Projeto Integrador - Central de Utilidades
 ## Prévia da Central de Utilidades
